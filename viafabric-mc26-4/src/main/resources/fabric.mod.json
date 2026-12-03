@@ -59,8 +59,9 @@
   },
   "depends": {
     "fabric-resource-loader-v0": "*",
+    "fabric-permission-api-v1": "*",
     "minecraft": [
-      "26.4-pre.3"
+      "26.4-rc.1"
     ],
     "viafabric": "*"
   },
