@@ -25,7 +25,7 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.viaversion.viaversion.platform.ViaDecodeHandler;
 import io.netty.channel.ChannelHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.debug.DebugGroups;
+import net.minecraft.client.gui.components.debug.DebugGroup;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -35,6 +35,8 @@ import org.jetbrains.annotations.Nullable;
 
 public final class DebugEntryViaFabric implements DebugScreenEntry {
 
+    private static final DebugGroup GROUP = DebugGroup.Builder.titled("ViaFabric").build();
+
     @Override
     public void display(final DebugScreenDisplayer debugScreenDisplayer, @Nullable final Level level, @Nullable final LevelChunk levelChunk, @Nullable final LevelChunk levelChunk2) {
         final ClientPacketListener connection = Minecraft.getInstance().getConnection();
@@ -42,16 +44,18 @@ public final class DebugEntryViaFabric implements DebugScreenEntry {
             return;
         }
 
-        String line = "[ViaFabric] I: " + Via.getManager().getConnectionManager().getConnections().size() + " (F: " + Via.getManager().getConnectionManager().getConnectedClients().size() + ")";
+        debugScreenDisplayer.addFactToGroup(GROUP, "Connections", fact -> fact.value(Via.getManager().getConnectionManager().getConnections().size()));
+        debugScreenDisplayer.addFactToGroup(GROUP, "Connected clients", fact -> fact.value(Via.getManager().getConnectionManager().getConnectedClients().size()));
         ChannelHandler viaDecoder = ((MixinConnectionAccessor) connection.getConnection()).getChannel().pipeline().get(ViaDecodeHandler.NAME);
         if (viaDecoder instanceof FabricDecodeHandler fabricDecodeHandler) {
             ProtocolInfo protocol = fabricDecodeHandler.connection().getProtocolInfo();
             if (protocol != null) {
                 ProtocolVersion serverVer = protocol.serverProtocolVersion();
                 ProtocolVersion clientVer = protocol.protocolVersion();
-                line += " / C: " + clientVer + " S: " + serverVer + " A: " + fabricDecodeHandler.connection().isActive();
+                debugScreenDisplayer.addFactToGroup(GROUP, "Client version", fact -> fact.value(clientVer.toString()));
+                debugScreenDisplayer.addFactToGroup(GROUP, "Server version", fact -> fact.value(serverVer.toString()));
+                debugScreenDisplayer.addFactToGroup(GROUP, "Active", fact -> fact.value(String.valueOf(fabricDecodeHandler.connection().isActive())));
             }
         }
-        debugScreenDisplayer.addToGroup(DebugGroups.MISC, line);
     }
 }
