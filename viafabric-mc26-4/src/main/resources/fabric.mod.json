@@ -60,7 +60,7 @@
   "depends": {
     "fabric-resource-loader-v0": "*",
     "minecraft": [
-      "26.4-pre.1"
+      "26.4-pre.3"
     ],
     "viafabric": "*"
   },
