@@ -1,5 +1,5 @@
 dependencies {
-    minecraft("com.mojang:minecraft:26.4-rc-2")
+    minecraft("com.mojang:minecraft:26.4")
 
     implementation(fabricApi.module("fabric-api-base", "0.169.2+26.4"))
     implementation(fabricApi.module("fabric-resource-loader-v0", "0.169.2+26.4"))
