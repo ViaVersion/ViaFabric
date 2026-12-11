@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "compatibilityLevel": "JAVA_8",
+  "package": "com.viaversion.fabric.mc1144.mixin.auth",
+  "mixins": [
+    "MixinServerLoginPacketListenerImplAuthenticator"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

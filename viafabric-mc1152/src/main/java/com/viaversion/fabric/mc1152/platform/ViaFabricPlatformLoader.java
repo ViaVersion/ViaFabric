@@ -17,14 +17,20 @@
  */
 package com.viaversion.fabric.mc1152.platform;
 
+import com.viaversion.fabric.common.provider.FabricSessionAuthenticationProvider;
 import com.viaversion.fabric.mc1152.providers.FabricVersionProvider;
+import com.viaversion.fabric.mc1152.providers.ViaFabricConnectionOptionsProvider;
 import com.viaversion.fabric.mc1152.providers.ViaFabricHandItemProvider;
+import com.viaversion.fabric.mc1152.providers.ViaFabricKeyExchangeProvider;
 import com.viaversion.fabric.mc1152.providers.ViaFabricPlayerLookTargetProvider;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.platform.ViaPlatformLoader;
 import com.viaversion.viaversion.api.protocol.version.VersionProvider;
 import com.viaversion.viaversion.protocols.v1_12_2to1_13.provider.PlayerLookTargetProvider;
 import com.viaversion.viaversion.protocols.v1_8to1_9.provider.HandItemProvider;
+import com.viaversion.viaversion.protocols.v26_3to26_4.provider.ConnectionOptionsProvider;
+import com.viaversion.viaversion.protocols.v26_3to26_4.provider.KeyExchangeProvider;
+import com.viaversion.viaversion.protocols.v26_3to26_4.provider.SessionAuthenticationProvider;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -42,6 +48,12 @@ public class ViaFabricPlatformLoader implements ViaPlatformLoader {
         }
 
         Via.getManager().getProviders().use(PlayerLookTargetProvider.class, new ViaFabricPlayerLookTargetProvider());
+        Via.getManager().getProviders().use(SessionAuthenticationProvider.class, FabricSessionAuthenticationProvider.INSTANCE);
+
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+            Via.getManager().getProviders().use(ConnectionOptionsProvider.class, new ViaFabricConnectionOptionsProvider());
+            Via.getManager().getProviders().use(KeyExchangeProvider.class, new ViaFabricKeyExchangeProvider());
+        }
     }
 
     @Override

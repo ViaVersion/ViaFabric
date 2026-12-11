@@ -71,6 +71,7 @@
   },
   "mixins": [
     "mixins.viafabric1152.address.json",
+    "mixins.viafabric1152.auth.json",
     "mixins.viafabric1152.gui.json",
     "mixins.viafabric1152.debug.json",
     "mixins.viafabric1152.pipeline.json",

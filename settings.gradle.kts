@@ -7,11 +7,11 @@ pluginManagement {
     }
 
     plugins {
-        id("org.ajoberstar.grgit") version "5.3.2"
-        id("net.fabricmc.fabric-loom-remap") version "1.17-SNAPSHOT"
-        id("com.github.ben-manes.versions") version "0.53.0"
+        id("org.ajoberstar.grgit") version "5.3.3"
+        id("net.fabricmc.fabric-loom-remap") version "1.19-SNAPSHOT"
+        id("com.github.ben-manes.versions") version "0.67.0"
         id("xyz.wagyourtail.jvmdowngrader") version "2.1.0-SNAPSHOT"
-        id("me.modmuss50.mod-publish-plugin") version "2.2.0"
+        id("me.modmuss50.mod-publish-plugin") version "2.2.1"
     }
 }
 
