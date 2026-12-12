@@ -18,9 +18,9 @@
 package com.viaversion.fabric;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.viaversion.fabric.commands.ViaFabricCommandHandler;
 import com.viaversion.fabric.common.config.ViaFabricConfig;
 import com.viaversion.fabric.common.platform.FabricInjector;
@@ -43,6 +43,9 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import org.apache.logging.log4j.LogManager;
 
 public class ViaFabric implements ModInitializer {
@@ -59,13 +62,13 @@ public class ViaFabric implements ModInitializer {
         EVENT_LOOP.submit(INIT_FUTURE::join); // https://github.com/ViaVersion/ViaFabric/issues/53 ugly workaround code but works tm
     }
 
-    public static <S> LiteralArgumentBuilder<S> command(String commandName) {
+    public static <S> LiteralArgumentBuilder<S> command(String commandName, SuggestionProvider<S> suggestionProvider) {
         return LiteralArgumentBuilder.<S>literal(commandName)
             .then(
                 RequiredArgumentBuilder
-                    .<S, String>argument("args", StringArgumentType.greedyString())
+                    .<S, String>argument("args", StringArgument.greedyString())
                     .executes(((ViaFabricCommandHandler) Via.getManager().getCommandHandler())::execute)
-                    .suggests(((ViaFabricCommandHandler) Via.getManager().getCommandHandler())::suggestion)
+                    .suggests(suggestionProvider)
             )
             .executes(((ViaFabricCommandHandler) Via.getManager().getCommandHandler())::execute);
     }
@@ -104,11 +107,13 @@ public class ViaFabric implements ModInitializer {
 
     private void registerCommandsV1() {
         try {
-            CommandRegistrationCallback.EVENT.register((dispatcher, dedicated, env) -> dispatcher.register(command("viaversion")));
-            CommandRegistrationCallback.EVENT.register((dispatcher, dedicated, env) -> dispatcher.register(command("viaver")));
-            CommandRegistrationCallback.EVENT.register((dispatcher, dedicated, env) -> dispatcher.register(command("vvfabric")));
+            final ViaFabricCommandHandler handler = (ViaFabricCommandHandler) Via.getManager().getCommandHandler();
+            final SuggestionProvider<CommandSourceStack> serverSuggestions = SuggestionProviders.serverOnly((_, ctx, builder) -> handler.suggestion(ctx, builder));
+            CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> dispatcher.register(command("viaversion", serverSuggestions)));
+            CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> dispatcher.register(command("viaver", serverSuggestions)));
+            CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> dispatcher.register(command("vvfabric", serverSuggestions)));
             if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-                ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(command("viafabricclient")));
+                ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> dispatcher.register(command("viafabricclient", handler::suggestion)));
             }
         } catch (NoClassDefFoundError ignored) {
             JLOGGER.info("Couldn't register command as Fabric Commands V1 isn't installed");
