@@ -25,8 +25,13 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(targets = "net.minecraft.server.network.ServerLoginPacketListenerImpl$1")
 public class MixinServerLoginPacketListenerImplAuthenticator {
 
-    @ModifyArg(method = "run", at = @At(value = "INVOKE", target = "Lcom/mojang/authlib/minecraft/MinecraftSessionService;hasJoinedServer(Ljava/lang/String;Ljava/lang/String;Ljava/net/InetAddress;)Lcom/mojang/authlib/yggdrasil/ProfileResult;"), index = 1)
+    @ModifyArg(method = "run", at = @At(value = "INVOKE", target = "Lcom/mojang/authlib/minecraft/MinecraftSessionService;hasJoinedServer(Ljava/lang/String;Ljava/lang/String;Ljava/net/InetAddress;)Lcom/mojang/authlib/yggdrasil/ProfileResult;"), index = 1, require = 0)
     private String viaFabric$redirectSessionCheck(final String serverHash) {
+        return FabricSessionAuthenticationProvider.INSTANCE.redirectedHash(serverHash);
+    }
+
+    @ModifyArg(method = "run", at = @At(value = "INVOKE", target = "Lcom/mojang/authlib/minecraft/SessionService;hasJoinedServer(Ljava/lang/String;Ljava/lang/String;Ljava/net/InetAddress;)Lcom/mojang/authlib/services/ProfileResult;"), index = 1, require = 0)
+    private String viaFabric$redirectSessionCheck26_3(final String serverHash) {
         return FabricSessionAuthenticationProvider.INSTANCE.redirectedHash(serverHash);
     }
 }
