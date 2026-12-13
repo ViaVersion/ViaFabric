@@ -4,10 +4,8 @@ on:
     branches:
       - ver/26.x
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   publish:
     if: github.repository_owner == 'ViaVersion'
