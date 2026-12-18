@@ -61,7 +61,7 @@
     "fabric-resource-loader-v0": "*",
     "fabric-permission-api-v1": "*",
     "minecraft": [
-      "26.4"
+      "26.4.1"
     ],
     "viafabric": "*"
   },
